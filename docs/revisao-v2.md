@@ -51,7 +51,7 @@ A gravação de 6 minutos mostrou que a pinça natural é feita com os outros de
 - Scroll e botão direito passaram a usar indicador e médio juntos.
 - Um único quadro ruim não solta mais a pinça.
 - O clique acontece onde o cursor estava antes de os dedos fecharem.
-- A câmera entregou cerca de 24 fps, não 30.
+- A câmera entrega 25 fps constantes, em todos os modos testados. É o limite dela, então o cursor passou a ser suavizado entre os quadros.
 
 Trechos dessa gravação, só com os pontos da mão, viraram testes em `tests/recorded_hand.json`.
 
@@ -65,7 +65,6 @@ Trechos dessa gravação, só com os pontos da mão, viraram testes em `tests/re
 ## Próximos passos
 
 1. Usar por alguns dias e anotar o que incomoda.
-2. Melhorar os fps, começando pela luz.
-3. Gerar um executável.
+2. Gerar um executável.
 
 A versão 1 foi removida e continua no histórico do git, no commit `68acf99`.

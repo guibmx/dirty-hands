@@ -21,16 +21,56 @@ py -3.12 -m venv venv
 
 ## Gestos
 
-| Gesto | Efeito |
-| --- | --- |
-| Palma aberta para a câmera por 0,5 s | liga o controle |
-| Mover a mão | move o cursor, como em um touchpad |
-| Fechar o punho | solta o cursor para reposicionar a mão; por 4 s, desliga |
-| Polegar + indicador | clica; duas vezes, duplo clique; segurar e mover, arrasta |
-| Polegar + indicador + médio juntos | botão direito |
-| Os três dedos juntos e subir ou descer | rola a página |
-| Os três dedos juntos e mover para o lado | vira uma página |
-| Mexer no mouse, digitar ou Ctrl+Alt+G | interrompe na hora (Ctrl+Alt+G também pausa) |
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/ligar.svg" width="200" alt="Palma aberta para a câmera, parada por 0,5 s"><br>
+      <strong>Ligar</strong><br>
+      Palma aberta para a câmera, parada por 0,5 s
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/mover.svg" width="200" alt="Mova a mão, como em um touchpad"><br>
+      <strong>Mover o cursor</strong><br>
+      Mova a mão, como em um touchpad
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/soltar.svg" width="200" alt="Feche o punho para reposicionar a mão; por 4 s, desliga"><br>
+      <strong>Soltar o cursor</strong><br>
+      Feche o punho para reposicionar a mão; por 4 s, desliga
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/clicar.svg" width="200" alt="Encoste polegar e indicador; duas vezes, duplo clique"><br>
+      <strong>Clicar</strong><br>
+      Encoste polegar e indicador; duas vezes, duplo clique
+    </td>
+  </tr>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/arrastar.svg" width="200" alt="Segure polegar e indicador e mova a mão"><br>
+      <strong>Arrastar</strong><br>
+      Segure polegar e indicador e mova a mão
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/botao-direito.svg" width="200" alt="Encoste polegar, indicador e médio e solte"><br>
+      <strong>Botão direito</strong><br>
+      Encoste polegar, indicador e médio e solte
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/rolar.svg" width="200" alt="Segure os três dedos e suba ou desça a mão"><br>
+      <strong>Rolar a página</strong><br>
+      Segure os três dedos e suba ou desça a mão
+    </td>
+    <td align="center" valign="top" width="25%">
+      <img src="docs/gestos/virar-pagina.svg" width="200" alt="Segure os três dedos: esquerda avança, direita volta"><br>
+      <strong>Virar a página</strong><br>
+      Segure os três dedos: esquerda avança, direita volta
+    </td>
+  </tr>
+</table>
+
+As imagens mostram a mão como ela aparece no painel do programa. Na pinça, os outros dedos podem ficar abertos ou fechados.
+
+**Para parar:** mexa no mouse ou digite. **Ctrl+Alt+G** pausa e volta.
 
 O anel em volta do cursor fecha conforme a pinça se aproxima e muda de cor conforme a ação.
 
@@ -73,6 +113,7 @@ Fica em `dirty_hands/`. As decisões de projeto estão em [docs/revisao-v2.md](d
 | `windows.py` | chamadas ao Windows |
 | `camera.py`, `tracker.py`, `vision.py`, `output.py` | captura, modelo e threads |
 | `interface.py`, `calibration.py`, `settings.py` | painel, calibração e configurações |
+| `camera_test.py` | teste dos modos da câmera |
 
 ```powershell
 .\venv\Scripts\python.exe -m pip install pytest
