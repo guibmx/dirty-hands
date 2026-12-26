@@ -43,3 +43,5 @@ Thumbs.db
 # MediaPipe models (baixados automaticamente)
 *.tflite
 
+# Gravações
+sessao*.jsonl

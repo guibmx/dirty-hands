@@ -31,11 +31,21 @@ def test_bad_values_fall_back_to_defaults(tmp_path):
     assert load_settings(path) == replace(Settings(), slow_gain=300.0)
 
 
-def test_thresholds_need_a_real_opening():
-    assert thresholds_from([0.2] * 100) is None
+def test_thresholds_need_a_real_pinch():
     assert thresholds_from([0.2, 0.9] * 5) is None
-    found = thresholds_from([0.15, 0.9] * 50)
-    assert 0.18 <= found.press < found.release <= 0.6
+    assert thresholds_from([0.7] * 100) is None
+
+
+def test_barely_opening_between_pinches_is_enough():
+    found = thresholds_from([0.15, 0.2, 0.3, 0.35] * 25)
+    assert 0.25 <= found.press <= 0.35
+    assert found.release >= 0.42
+
+
+def test_calibration_never_makes_the_pinch_easy_to_drop():
+    found = thresholds_from([0.11, 0.55] * 50)
+    assert found.press >= 0.25
+    assert found.release >= 0.42
 
 
 def test_full_calibration_updates_both_fingers():
@@ -52,3 +62,13 @@ def test_full_calibration_updates_both_fingers():
     assert message == "Calibração salva"
     assert settings.index_press < settings.index_release
     assert settings.middle_press < settings.middle_release
+
+
+def test_failed_calibration_explains_why_and_keeps_the_settings():
+    calibration, time = Calibration(0.0), 0.0
+    while not calibration.is_finished:
+        time += 1 / 30
+        calibration.add(None, time)
+    settings, message = calibration.apply_to(Settings())
+    assert settings == Settings()
+    assert "quase não vi a mão" in message

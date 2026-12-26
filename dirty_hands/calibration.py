@@ -11,8 +11,10 @@ MIN_SAMPLES = 40
 MIN_RATIO_RANGE = 0.3
 PRESS_FRACTION = 0.3
 RELEASE_FRACTION = 0.55
-PRESS_LIMITS = (0.18, 0.35)
-RELEASE_LIMITS = (0.34, 0.6)
+PRESS_LIMITS = (0.25, 0.35)
+RELEASE_LIMITS = (0.42, 0.6)
+LARGEST_CLOSED_RATIO = 0.33
+PRESS_ABOVE_CLOSED = 0.12
 
 
 @dataclass(frozen=True)
@@ -22,8 +24,8 @@ class CalibrationStep:
 
 
 STEPS = (
-    CalibrationStep("index", "Abra e feche a pinça: polegar + INDICADOR"),
-    CalibrationStep("middle", "Abra e feche a pinça: polegar + INDICADOR + MÉDIO juntos"),
+    CalibrationStep("index", "Encoste e abra: polegar + INDICADOR"),
+    CalibrationStep("middle", "Encoste e abra: polegar + INDICADOR + MÉDIO juntos"),
 )
 
 
@@ -37,11 +39,15 @@ def thresholds_from(ratios: list[float]) -> Thresholds | None:
     if len(ratios) < MIN_SAMPLES:
         return None
     closed, opened = np.percentile(ratios, [10, 90])
-    if opened - closed < MIN_RATIO_RANGE:
+    if closed > LARGEST_CLOSED_RATIO:
         return None
     span = opened - closed
-    press = float(np.clip(closed + PRESS_FRACTION * span, *PRESS_LIMITS))
-    release = float(np.clip(closed + RELEASE_FRACTION * span, *RELEASE_LIMITS))
+    if span < MIN_RATIO_RANGE:
+        press, release = closed + PRESS_ABOVE_CLOSED, RELEASE_LIMITS[0]
+    else:
+        press, release = closed + PRESS_FRACTION * span, closed + RELEASE_FRACTION * span
+    press = float(np.clip(press, *PRESS_LIMITS))
+    release = float(np.clip(release, *RELEASE_LIMITS))
     return Thresholds(round(press, 3), round(max(release, press + 0.1), 3))
 
 
@@ -83,7 +89,17 @@ class Calibration:
             settings = replace(settings, index_press=index.press, index_release=index.release)
         if middle is not None:
             settings = replace(settings, middle_press=middle.press, middle_release=middle.release)
-        failed = [name for name, found in (("indicador", index), ("médio", middle)) if not found]
+        names = {"index": "indicador", "middle": "três dedos"}
+        failed = [
+            f"{names[finger]} ({self._failure_reason(finger)})"
+            for finger, found in (("index", index), ("middle", middle))
+            if found is None
+        ]
         if failed:
-            return settings, f"Não deu para calibrar: {' e '.join(failed)}. Tente de novo."
+            return settings, f"Não deu para calibrar: {'; '.join(failed)}. Tente de novo."
         return settings, "Calibração salva"
+
+    def _failure_reason(self, finger: str) -> str:
+        if len(self._ratios[finger]) < MIN_SAMPLES:
+            return "quase não vi a mão"
+        return "os dedos não encostaram"

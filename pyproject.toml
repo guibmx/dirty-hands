@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "dirty-hands"
 version = "2.0.0"
 description = "Controle do PC por gestos de mão com uma webcam comum"
+readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "mediapipe==0.10.21",
@@ -27,7 +28,6 @@ pythonpath = ["."]
 
 [tool.ruff]
 line-length = 100
-extend-exclude = ["actions", "gestures", "input", "utils", "vision", "main.py"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "C4", "RET"]

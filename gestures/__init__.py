@@ -1,2 +1,0 @@
-"""Gestures module - Gesture recognition"""
-

@@ -64,7 +64,8 @@ Trechos dessa gravação, só com os pontos da mão, viraram testes em `tests/re
 
 ## Próximos passos
 
-1. Calibrar e usar por alguns dias.
-2. Gravar uma sessão com `--gravar` e ajustar com dados reais.
-3. Remover a versão 1.
-4. Gerar um executável.
+1. Usar por alguns dias e anotar o que incomoda.
+2. Melhorar os fps, começando pela luz.
+3. Gerar um executável.
+
+A versão 1 foi removida e continua no histórico do git, no commit `68acf99`.
