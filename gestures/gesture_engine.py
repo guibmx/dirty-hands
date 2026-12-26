@@ -33,11 +33,15 @@ class GestureEngine:
         self.last_click = 0
         self.scroll_active = False
         
+        # Delay de confirmação: evita capturar movimento brusco como mudança de scroll
+        self.scroll_pending = None  # (direction, velocity, first_seen_at)
+        
         self.click_cooldown = config.CLICK_COOLDOWN
         self.pinch_threshold = config.PINCH_THRESHOLD
         self.swipe_threshold = config.SWIPE_THRESHOLD
         self.swipe_velocity_threshold = config.SWIPE_VELOCITY_THRESHOLD
         self.scroll_direction_threshold = config.SCROLL_DIRECTION_THRESHOLD
+        self.scroll_confirm_delay = config.SCROLL_CONFIRM_DELAY
     
     def update(self, landmarks):
         """Atualiza com novos landmarks e retorna lista de ações"""
@@ -60,12 +64,13 @@ class GestureEngine:
         scroll_result = self._detect_scroll_gesture(landmarks)
         if scroll_result:
             gesture_type, direction, velocity = scroll_result
-            if gesture_type == "START_SCROLL" and not self.scroll_active:
-                actions.append(("START_SCROLL", direction, velocity))
-                self.scroll_active = True
-            elif gesture_type == "STOP_SCROLL" and self.scroll_active:
+            if gesture_type == "STOP_SCROLL" and self.scroll_active:
                 actions.append(("STOP_SCROLL",))
                 self.scroll_active = False
+                self.scroll_pending = None
+            elif gesture_type == "START_SCROLL" and not self.scroll_active:
+                actions.append(("START_SCROLL", direction, velocity))
+                self.scroll_active = True
             elif gesture_type == "UPDATE_SCROLL" and self.scroll_active:
                 actions.append(("UPDATE_SCROLL", direction, velocity))
         
@@ -94,30 +99,45 @@ class GestureEngine:
         
         return None
     
-    def _detect_scroll_gesture(self, landmarks):
+    def _detect_open_hand(self, landmarks):
         """
-        Detecta gesto de scroll por orientação da mão e quantidade de dedos.
-        - Mão para cima (dedos estendidos para cima) = scroll para cima.
-        - Mão para baixo (dedos estendidos para baixo) = scroll para baixo.
-        - Velocidade = número de dedos estendidos (1 a 4), excluindo o polegar.
-        Retorna (tipo_gesto, direção, velocidade) ou None.
+        Detecta mão aberta com dedos espalhados.
+        Funciona com palma ou dorso da mão (orientação independente).
         """
+        extended_min = config.OPEN_HAND_EXTENDED_MIN
+        spread_min = config.OPEN_HAND_SPREAD_MIN
+        
+        # Todos os 4 dedos estendidos? (distância tip-pip em 2D, independente da orientação)
+        extended_count = 0
+        for tip_idx, pip_idx in self.SCROLL_FINGERS:
+            tip = landmarks.landmark[tip_idx]
+            pip = landmarks.landmark[pip_idx]
+            dist = ((tip.x - pip.x) ** 2 + (tip.y - pip.y) ** 2) ** 0.5
+            if dist >= extended_min:
+                extended_count += 1
+        
+        if extended_count < 4:
+            return False
+        
+        # Dedos espalhados? (indicador e mindinho distantes)
+        index_tip = landmarks.landmark[self.INDEX_TIP]
+        pinky_tip = landmarks.landmark[self.PINKY_TIP]
+        spread = ((index_tip.x - pinky_tip.x) ** 2 + (index_tip.y - pinky_tip.y) ** 2) ** 0.5
+        return spread >= spread_min
+    
+    def _get_scroll_pose(self, landmarks):
+        """Retorna (direction, velocity) se pose de scroll válida, senão None."""
         index_tip = landmarks.landmark[self.INDEX_TIP]
         index_pip = landmarks.landmark[self.INDEX_PIP]
         dy_index = index_tip.y - index_pip.y
 
-        # Direção: indicador define se a mão está "para cima" ou "para baixo"
         if dy_index < -self.scroll_direction_threshold:
-            direction = "UP"   # ponta do dedo acima da junta = mão ereta para cima
+            direction = "UP"
         elif dy_index > self.scroll_direction_threshold:
-            direction = "DOWN"  # ponta do dedo abaixo da junta = mão ereta para baixo
+            direction = "DOWN"
         else:
-            # Orientação ambígua ou mão aberta → para tudo na hora
-            if self.scroll_active:
-                return ("STOP_SCROLL", None, None)
             return None
 
-        # Conta quantos dedos (exceto polegar) estão claramente estendidos na direção
         extended_count = 0
         for tip_idx, pip_idx in self.SCROLL_FINGERS:
             tip = landmarks.landmark[tip_idx]
@@ -130,20 +150,56 @@ class GestureEngine:
                 extended_count += 1
 
         if extended_count == 0:
+            return None
+
+        velocity = (extended_count / 4.0)
+        return (direction, velocity)
+    
+    def _detect_scroll_gesture(self, landmarks):
+        """
+        Detecta gesto de scroll com:
+        - Mão aberta (palma ou dorso) → PARA TUDO na hora.
+        - Mudanças de direção/velocidade → delay de confirmação (evita movimento brusco).
+        """
+        # 1. Mão aberta = parada imediata, sempre
+        if self._detect_open_hand(landmarks):
             if self.scroll_active:
                 return ("STOP_SCROLL", None, None)
             return None
 
-        # Velocidade: 1 dedo = 0.25, 2 = 0.5, 3 = 0.75, 4 = 1.0
-        velocity = (extended_count / 4.0)
+        # 2. Pose de scroll válida?
+        scroll_pose = self._get_scroll_pose(landmarks)
+        
+        if scroll_pose is None:
+            # Orientação ambígua → para
+            self.scroll_pending = None
+            if self.scroll_active:
+                return ("STOP_SCROLL", None, None)
+            return None
 
-        if not self.scroll_active:
-            return ("START_SCROLL", direction, velocity)
-        return ("UPDATE_SCROLL", direction, velocity)
+        direction, velocity = scroll_pose
+        now = time.time()
+        
+        # 3. Delay de confirmação: mesma pose por um tempo antes de aplicar
+        if self.scroll_pending:
+            pending_dir, pending_vel, first_seen = self.scroll_pending
+            if pending_dir == direction and abs(pending_vel - velocity) < 0.01:
+                if now - first_seen >= self.scroll_confirm_delay:
+                    self.scroll_pending = (direction, velocity, now)
+                    if not self.scroll_active:
+                        return ("START_SCROLL", direction, velocity)
+                    return ("UPDATE_SCROLL", direction, velocity)
+            else:
+                self.scroll_pending = (direction, velocity, now)
+        else:
+            self.scroll_pending = (direction, velocity, now)
+        
+        return None
     
     def reset(self):
         """Reseta o estado do engine"""
         self.history.clear()
         self.last_click = 0
         self.scroll_active = False
+        self.scroll_pending = None
 

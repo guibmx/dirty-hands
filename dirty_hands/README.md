@@ -1,0 +1,65 @@
+# Dirty Hands 2
+
+Controle do PC por gestos, com uma webcam comum.
+
+## Rodar
+
+```powershell
+.\venv\Scripts\python.exe -m pip install mediapipe==0.10.21 cv2-enumerate-cameras==1.4.0
+.\venv\Scripts\python.exe -m dirty_hands
+```
+
+## Gestos
+
+| Gesto | Efeito |
+| --- | --- |
+| Palma aberta para a câmera por 0,5 s | liga o controle |
+| Mover a mão | move o cursor, como em um touchpad |
+| Fechar o punho | solta o cursor para reposicionar a mão; por 4 s, desliga |
+| Polegar + indicador | clica; duas vezes, duplo clique; segurar e mover, arrasta |
+| Polegar + indicador + médio juntos | botão direito |
+| Os três dedos juntos e subir ou descer | rola a página |
+| Os três dedos juntos e mover para o lado | vira uma página |
+| Mexer no mouse, digitar ou Ctrl+Alt+G | interrompe na hora (Ctrl+Alt+G também pausa) |
+
+O anel em volta do cursor fecha conforme a pinça se aproxima e muda de cor conforme a ação.
+
+## Ajustar
+
+- **Calibrar** (no painel) mede a sua pinça em 20 segundos. Faça isso no primeiro uso.
+- **Velocidade do cursor** fica no painel.
+- O resto está em `%APPDATA%\dirty-hands\settings.json`. Os nomes e padrões estão em `settings.py`.
+- Cursor tremendo com a mão parada: diminua `filter_min_cutoff` (padrão 1.5).
+- Cursor atrasado em movimentos lentos: aumente `filter_min_cutoff`.
+
+## Câmera
+
+O programa procura uma câmera com "usb" no nome e nunca abre câmeras virtuais por conta própria.
+
+```powershell
+.\venv\Scripts\python.exe -m dirty_hands --listar-cameras
+.\venv\Scripts\python.exe -m dirty_hands --camera "parte do nome"
+```
+
+## Limites
+
+- Janelas abertas como administrador ignoram os gestos.
+- Pouca luz reduz os quadros por segundo e piora o rastreamento.
+- `--gravar sessao.jsonl` salva só os pontos da mão, sem imagem, para ajuste fino.
+
+## Código
+
+| Arquivo | Papel |
+| --- | --- |
+| `hand.py` | geometria da mão |
+| `pointer.py` | filtro One Euro e ganho do cursor |
+| `gestures.py` | máquina de estados |
+| `motion.py` | cursor, roda e prioridade do mouse físico |
+| `windows.py` | chamadas ao Windows |
+| `camera.py`, `tracker.py`, `vision.py`, `output.py` | captura, modelo e threads |
+| `interface.py`, `calibration.py`, `settings.py` | painel, calibração e configurações |
+
+```powershell
+.\venv\Scripts\python.exe -m pip install pytest
+.\venv\Scripts\python.exe -m pytest
+```

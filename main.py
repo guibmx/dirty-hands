@@ -14,7 +14,7 @@ def main():
     """Função principal"""
     print("🚀 Iniciando AutoGesture...")
     
-    cap = cv2.VideoCapture(0)
+    cap = cv2.VideoCapture(config.CAMERA_DEVICE_ID)
     tracker = HandTracker()
     engine = GestureEngine()
     dispatcher = ActionDispatcher()

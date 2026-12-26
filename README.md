@@ -60,13 +60,13 @@ python main.py
 
 ## 🎮 Gestos Disponíveis (MVP)
 
-| Gesto               | Como fazer                                | Ação                                                                                                                                                                                                                                |
-| ------------------- | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Movimento**       | Mova o dedo indicador                     | Move o cursor                                                                                                                                                                                                                       |
-| **Clique**          | Junte polegar + indicador (pinça)         | Clique esquerdo                                                                                                                                                                                                                     |
-| **Swipe Direita**   | Movimento horizontal rápido para direita  | Próxima página (→)                                                                                                                                                                                                                  |
-| **Swipe Esquerda**  | Movimento horizontal rápido para esquerda | Página anterior (←)                                                                                                                                                                                                                 |
-| **Scroll Infinito** | Mão ereta para cima ou para baixo         | **Para cima:** mão com dedos apontando para cima → scroll para cima. **Para baixo:** mão com dedos apontando para baixo → scroll para baixo. **Velocidade:** 1 a 4 dedos (exceto polegar). **Abrir a mão** → para o scroll na hora. |
+| Gesto               | Como fazer                                | Ação                                                                                                                                                                                                                                                                                                                               |
+| ------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Movimento**       | Mova o dedo indicador                     | Move o cursor                                                                                                                                                                                                                                                                                                                      |
+| **Clique**          | Junte polegar + indicador (pinça)         | Clique esquerdo                                                                                                                                                                                                                                                                                                                    |
+| **Swipe Direita**   | Movimento horizontal rápido para direita  | Próxima página (→)                                                                                                                                                                                                                                                                                                                 |
+| **Swipe Esquerda**  | Movimento horizontal rápido para esquerda | Página anterior (←)                                                                                                                                                                                                                                                                                                                |
+| **Scroll Infinito** | Mão ereta para cima ou para baixo         | **Para cima:** mão com dedos apontando para cima → scroll para cima. **Para baixo:** mão com dedos apontando para baixo → scroll para baixo. **Velocidade:** 1 a 4 dedos (exceto polegar). **Parar:** mão aberta com dedos espalhados (palma ou dorso) → para na hora. Mudanças de direção/velocidade exigem ~0,2 s na mesma pose. |
 
 ## ⌨️ Controles
 
@@ -79,7 +79,7 @@ Após executar, teste:
 1. ✅ **Mexa a mão** → cursor mexe
 2. ✅ **Junte polegar + indicador** → clique
 3. ✅ **Faça swipe horizontal** → navega páginas
-4. ✅ **Mão ereta para cima/baixo** (1 a 4 dedos) → scroll; **abrir a mão** (relaxar a pose) → scroll para na hora
+4. ✅ **Mão ereta para cima/baixo** (1 a 4 dedos) → scroll; **mão aberta com dedos espalhados** → para na hora (palma ou dorso); mudanças exigem ~0,2 s na mesma pose
 5. ✅ **Verifique estabilidade** → não deve tremer muito
 
 ### Se tremer:
@@ -116,6 +116,8 @@ Após executar, teste:
 Edite `utils/config.py` para ajustar:
 
 - Thresholds de detecção
+- `SCROLL_CONFIRM_DELAY` — tempo (s) que a pose deve ser mantida antes de mudar scroll
+- `OPEN_HAND_EXTENDED_MIN`, `OPEN_HAND_SPREAD_MIN` — sensibilidade da mão aberta (parar)
 - Cooldowns
 - Configurações da câmera
 - Velocidade e quantidade de scroll (`SCROLL_AMOUNT`, `SCROLL_MAX_AMOUNT`, `SCROLL_INTERVAL`, `SCROLL_MIN_INTERVAL`)

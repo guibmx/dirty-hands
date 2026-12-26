@@ -24,6 +24,12 @@ SCROLL_INTERVAL = 0.05
 SCROLL_MIN_INTERVAL = 0.01
 # Exige mão bem ereta (cima/baixo); ao abrir a mão, vira ambíguo e para o scroll
 SCROLL_DIRECTION_THRESHOLD = 0.06
+# Delay (segundos) que a mesma pose deve ser mantida antes de aplicar mudança de scroll (evita capturar movimento brusco)
+SCROLL_CONFIRM_DELAY = 0.2
+# Mão aberta: distância mínima tip-pip para considerar dedo estendido (independente da orientação)
+OPEN_HAND_EXTENDED_MIN = 0.08
+# Mão aberta: distância mínima entre indicador e mindinho (dedos espalhados)
+OPEN_HAND_SPREAD_MIN = 0.12
 SCROLL_MIN_VELOCITY = 0.2
 SCROLL_MAX_VELOCITY_THRESHOLD = 0.5
 
