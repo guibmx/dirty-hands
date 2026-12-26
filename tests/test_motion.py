@@ -81,7 +81,7 @@ def test_cursor_glides_to_the_target():
     assert not rig.run(0.2)
     moves = rig.count("move")
     assert rig.desktop.position == (600, 540)
-    assert len(moves) > 3
+    assert len(moves) >= 3
 
 
 def test_small_movements_accumulate():
@@ -205,3 +205,16 @@ def test_failing_to_read_the_cursor_reports_an_interruption():
     rig.send(Engaged())
     assert rig.run(TICK)
     assert not rig.run(TICK)
+
+
+def test_cursor_moves_evenly_between_slow_camera_frames():
+    rig = Rig()
+    positions = []
+    for _ in range(40):
+        rig.send(MoveBy(20, 0))
+        for _ in range(5):
+            rig.run(TICK)
+            positions.append(rig.desktop.position[0])
+    steps = [after - before for before, after in zip(positions[100:], positions[101:])]
+    assert max(steps) <= 8
+    assert min(steps) >= 1

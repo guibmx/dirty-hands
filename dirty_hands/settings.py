@@ -1,5 +1,6 @@
 import json
 import logging
+import math
 import os
 from dataclasses import asdict, dataclass, fields, replace
 from pathlib import Path
@@ -13,6 +14,9 @@ class Settings:
     camera_width: int = 1280
     camera_height: int = 720
     camera_fps: int = 30
+    camera_backend: str = "dshow"
+    camera_format: str = "MJPG"
+    camera_exposure: float = 0.0
 
     pointer_speed: float = 1.0
     slow_gain: float = 250.0
@@ -81,12 +85,15 @@ def _valid_values(stored: dict) -> dict:
         value = stored[field.name]
         if field.type is str and isinstance(value, str):
             valid[field.name] = value
-        elif field.type is not str and _is_positive_number(value):
+        elif field.name == "camera_exposure" and _is_number(value):
+            valid[field.name] = float(value)
+        elif field.type is not str and _is_number(value) and 0 < value < 1e6:
             valid[field.name] = field.type(value)
         else:
             log.warning("Valor ignorado em %s: %r", field.name, value)
     return valid
 
 
-def _is_positive_number(value) -> bool:
-    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < 1e6
+def _is_number(value) -> bool:
+    is_numeric = isinstance(value, (int, float)) and not isinstance(value, bool)
+    return is_numeric and math.isfinite(value)

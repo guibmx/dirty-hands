@@ -300,7 +300,7 @@ class Panel:
         rate = snapshot.frames_per_second
         detail = f"{self._camera.description} · {rate:.0f} fps · {snapshot.latency_ms:.0f} ms"
         if 0 < rate < LOW_FRAME_RATE:
-            return f"{detail}\nPoucos quadros por segundo: melhore a luz do ambiente", WARNING
+            return f"{detail}\nPoucos quadros por segundo: rode com --testar-camera", WARNING
         return detail, MUTED
 
     def _show_preview(self, snapshot: Snapshot) -> None:

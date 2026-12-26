@@ -61,6 +61,7 @@ class Input(ctypes.Structure):
 
 
 user32 = ctypes.WinDLL("user32", use_last_error=True)
+winmm = ctypes.WinDLL("winmm")
 kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
 
 MonitorCallback = ctypes.WINFUNCTYPE(
@@ -95,6 +96,10 @@ def enable_dpi_awareness() -> None:
         user32.SetProcessDpiAwarenessContext(PER_MONITOR_AWARE_V2)
     except AttributeError:
         user32.SetProcessDPIAware()
+
+
+def request_precise_timers() -> None:
+    winmm.timeBeginPeriod(1)
 
 
 def acquire_single_instance() -> int | None:

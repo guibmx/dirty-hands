@@ -15,7 +15,11 @@ from .events import (
     TurnPage,
 )
 
-GLIDE_TIME_CONSTANT = 0.012
+SHORTEST_GLIDE = 0.012
+LONGEST_GLIDE = 0.045
+USUAL_GLIDE = 0.033
+GLIDE_FRACTION = 0.9
+GLIDE_MEMORY = 0.2
 WHEEL_TIME_CONSTANT = 0.03
 FLING_TIME_CONSTANT = 0.325
 FLING_MIN_SPEED = 60.0
@@ -65,6 +69,9 @@ class MotionDriver:
         self._position = self._target = (0.0, 0.0)
         self._recent = deque(maxlen=RECENT_POSITIONS)
         self._foreign_move = (0.0, 0.0)
+        self._glide_seconds = USUAL_GLIDE
+        self._glide_left = 0.0
+        self._moved_at = None
         self._stop_scroll()
 
     def _stop_scroll(self) -> None:
@@ -87,6 +94,7 @@ class MotionDriver:
                 scale = self._desktop.primary_height() / REFERENCE_SCREEN_HEIGHT
                 x, y = self._target
                 self._target = self._desktop.clamp(x + dx * scale, y + dy * scale)
+                self._plan_glide(now)
             case LeftButton(True):
                 self._press_left(now)
             case LeftButton(False):
@@ -179,10 +187,18 @@ class MotionDriver:
         self._position = self._target
         self._send_position()
 
+    def _plan_glide(self, now: float) -> None:
+        if self._moved_at is not None and now - self._moved_at < 2 * LONGEST_GLIDE:
+            wanted = GLIDE_FRACTION * (now - self._moved_at)
+            self._glide_seconds += GLIDE_MEMORY * (wanted - self._glide_seconds)
+        self._moved_at = now
+        self._glide_left = min(LONGEST_GLIDE, max(SHORTEST_GLIDE, self._glide_seconds))
+
     def _glide(self, dt: float) -> None:
         if self._position == self._target:
             return
-        blend = 1 - math.exp(-dt / GLIDE_TIME_CONSTANT)
+        blend = 1.0 if dt >= self._glide_left else dt / self._glide_left
+        self._glide_left -= dt
         self._position = tuple(
             here + blend * (there - here) for here, there in zip(self._position, self._target)
         )

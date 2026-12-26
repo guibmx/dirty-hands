@@ -49,12 +49,15 @@ O programa procura uma câmera com "usb" no nome e nunca abre câmeras virtuais 
 ```powershell
 .\venv\Scripts\python.exe -m dirty_hands --listar-cameras
 .\venv\Scripts\python.exe -m dirty_hands --camera "parte do nome"
+.\venv\Scripts\python.exe -m dirty_hands --testar-camera
 ```
+
+O último comando mede os modos da câmera e salva o que entrega mais quadros por segundo.
 
 ## Limites
 
 - Janelas abertas como administrador ignoram os gestos.
-- Pouca luz reduz os quadros por segundo e piora o rastreamento.
+- Pouca luz piora o rastreamento e, em algumas câmeras, reduz os quadros por segundo.
 - `--gravar sessao.jsonl` salva só os pontos da mão, sem imagem, para ajuste fino.
 
 ## Código
